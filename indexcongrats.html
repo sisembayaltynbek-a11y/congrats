@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>8 Наурыз - Құттықтау !!!</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6200ee;
+            --accent: #ff4081;
+            --rose-red: #e91e63;
+            --rose-dark: #ad1457;
+            --leaf-green: #4caf50;
+            --bg: #0f0c29;
+            --white: #ffffff;
+            --transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+            color: var(--white);
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* --- Dynamic Background --- */
+        #bg-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; pointer-events: none;
+        }
+
+        .particle {
+            position: absolute; pointer-events: none;
+            animation: float linear infinite;
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.3));
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- CSS Built Rose --- */
+        .rose-wrapper {
+            position: absolute;
+            top: 40%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 2;
+            transition: var(--transition);
+            opacity: 0;
+        }
+
+        .rose-wrapper.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.3);
+            animation: pulse 3s ease-in-out infinite alternate;
+        }
+
+        .flower {
+            position: relative;
+            width: 80px; height: 80px;
+            filter: drop-shadow(0 0 15px var(--rose-red));
+        }
+
+        .petal {
+            position: absolute;
+            width: 80px; height: 80px;
+            background: var(--rose-red);
+            border-radius: 50% 10% 50% 10%;
+            transform-origin: center;
+            box-shadow: inset 0 0 25px var(--rose-dark);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .petal:nth-child(1) { transform: rotate(0deg); }
+        .petal:nth-child(2) { transform: rotate(72deg); }
+        .petal:nth-child(3) { transform: rotate(144deg); }
+        .petal:nth-child(4) { transform: rotate(216deg); }
+        .petal:nth-child(5) { transform: rotate(288deg); }
+        
+        .center-bud {
+            position: absolute;
+            top: 20px; left: 20px;
+            width: 40px; height: 40px;
+            background: radial-gradient(circle, var(--rose-red), var(--rose-dark));
+            border-radius: 50%;
+            z-index: 3;
+        }
+
+        .stem {
+            position: absolute;
+            top: 75px; left: 37px;
+            width: 6px; height: 180px;
+            background: linear-gradient(to bottom, var(--leaf-green), #1b5e20);
+            border-radius: 3px;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 45px; height: 25px;
+            background: var(--leaf-green);
+            border-radius: 50% 0 50% 0;
+            top: 110px; left: 40px;
+            transform: rotate(-20deg);
+            box-shadow: inset 5px 0 10px rgba(0,0,0,0.2);
+        }
+
+        @keyframes pulse {
+            from { transform: translate(-50%, -50%) scale(1.2); }
+            to { transform: translate(-50%, -50%) scale(1.4); }
+        }
+
+        /* --- Pages --- */
+        .page {
+            height: 100vh; width: 100vw;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: 0.6s ease-in-out;
+        }
+
+        #input-page { z-index: 10; background: rgba(15, 12, 41, 0.8); }
+        #result-page { display: none; position: relative; }
+
+        /* --- UI Elements & Floating Hint --- */
+        .input-box {
+            display: flex; gap: 10px; width: 90%; max-width: 400px;
+            position: relative; /* Base for hint positioning */
+        }
+
+        .input-wrapper {
+            position: relative;
+            flex: 1;
+        }
+
+        input {
+            width: 100%; padding: 18px 25px; border-radius: 30px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: white; font-size: 1.1rem; outline: none;
+            backdrop-filter: blur(5px); transition: 0.3s;
+            box-sizing: border-box;
+        }
+
+        input:focus { border-color: var(--accent); background: rgba(255,255,255,0.15); }
+
+        /* --- The Floating Hint --- */
+        .hint {
+            position: absolute;
+            top: -25px; left: 20px;
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: var(--transition);
+            pointer-events: none;
+        }
+
+        /* Show hint only when input is focused */
+        input:focus + .hint {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-main {
+            width: 60px; height: 60px; border-radius: 50%;
+            border: none; background: var(--accent); color: white;
+            cursor: pointer; font-size: 1.4rem; transition: 0.3s;
+            box-shadow: 0 0 20px rgba(255, 64, 129, 0.4);
+        }
+
+        .btn-main:hover { transform: scale(1.1); box-shadow: 0 0 30px var(--accent); }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px 30px; border-radius: 35px;
+            width: 85%; max-width: 450px; text-align: center;
+            transform: translateY(100px); opacity: 0;
+            transition: 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 5; margin-top: 150px;
+        }
+
+        .card.active { transform: translateY(0); opacity: 1; }
+
+        .card h1 { 
+            font-size: 2.5rem; margin: 10px 0;
+            background: linear-gradient(45deg, #fff, var(--accent));
+        }
+
+        .message { font-size: 1.1rem; line-height: 1.7; color: rgba(255,255,255,0.9); }
+
+        .btn-back {
+            margin-top: 25px; padding: 12px 30px; border-radius: 25px;
+            border: none; background: rgba(255,255,255,0.2); color: white;
+            cursor: pointer; transition: 0.3s;
+        }
+        .btn-back:hover { background: rgba(255,255,255,0.3); }
+
+    </style>
+</head>
+<body>
+
+    <div id="bg-canvas"></div>
+
+    <div id="input-page" class="page">
+        <div class="input-box">
+            <div class="input-wrapper">
+                <input type="text" id="userName" placeholder="Есіміңіз..." autocomplete="off">
+                <span class="hint">Құттықтауға дайынсыз ба?</span>
+            </div>
+            <button class="btn-main" onclick="celebrate()">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="result-page" class="page">
+        <div class="rose-wrapper" id="rose">
+            <div class="flower">
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="center-bud"></div>
+            </div>
+            <div class="stem"></div>
+            <div class="leaf"></div>
+        </div>
+
+        <div class="card" id="card">
+            <h2 style="font-weight: 300; margin: 0;">Қымбатты,</h2>
+            <h1 id="outName"></h1>
+            <div class="message">
+                Сізді <b>8 Наурыз</b> мерекесімен шын жүректен құттықтаймыз! 🌷<br><br>
+                Көктемнің шуақты күніндей айналаңызға жылулық шашып, гүлдей құлпырып жүре беріңіз. Бақытты болыңыз! ✨<br><br>
+                Папа,Ильяс Жезде,Болатбек Жезде,Алтынбек атынан
+            </div>
+            <button class="btn-back" onclick="location.reload()">Артқа</button>
+        </div>
+    </div>
+
+    <script>
+        const bg = document.getElementById('bg-canvas');
+        const emojis = ['🌸', '✨', '💖', '🌷', '🎈'];
+        
+        function createParticle() {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            p.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            bg.appendChild(p);
+            setTimeout(() => p.remove(), 7000);
+        }
+        setInterval(createParticle, 300);
+
+        function celebrate() {
+            const name = document.getElementById('userName').value.trim();
+            if (!name) return;
+
+            document.getElementById('outName').textContent = name;
+            document.getElementById('input-page').style.opacity = '0';
+            
+            setTimeout(() => {
+                document.getElementById('input-page').style.display = 'none';
+                document.getElementById('result-page').style.display = 'flex';
+                
+                setTimeout(() => {
+                    document.getElementById('rose').classList.add('show');
+                    setTimeout(() => {
+                        document.getElementById('card').classList.add('active');
+                    }, 600);
+                }, 200);
+            }, 600);
+        }
+
+        // Allow 'Enter' key to trigger celebration
+        document.getElementById('userName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') celebrate();
+        });
+    </script>
+</body>
+</html>
